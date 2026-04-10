@@ -1,0 +1,16 @@
+### Успешный перевод — ACC-001 (баланс 50000) → ACC-002
+POST http://localhost:8081/api/transfers
+Content-Type: application/json
+
+{
+  "customerId": "CUST-001",
+  "fromAccountId": "ACC-001",
+  "toAccountId": "ACC-002",
+  "amount": 1000.00,
+  "currency": "RUB"
+}
+
+###
+
+### Проверить балансы после перевода
+GET http://localhost:8081/api/accounts/balances

@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  pulsar:
+    image: apachepulsar/pulsar:4.0.3
+    container_name: pulsar
+    hostname: pulsar
+    ports:
+      - "6650:6650"
+      - "8085:8080"
+    command: bin/pulsar standalone
+    volumes:
+      - pulsar-data:/pulsar/data
+    healthcheck:
+      test: ["CMD", "bin/pulsar-admin", "brokers", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pulsar-data:
+    driver: local
+
+networks:
+  default:
+    name: choreography-network

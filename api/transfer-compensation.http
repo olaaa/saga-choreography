@@ -1,0 +1,35 @@
+### Сценарий 1: Недостаточно средств — отклоняется сразу в Account Service
+### ACC-003 имеет баланс 1000 РУБ, запрашиваем 9999
+POST http://localhost:8081/api/transfers
+Content-Type: application/json
+
+{
+  "customerId": "CUST-003",
+  "fromAccountId": "ACC-003",
+  "toAccountId": "ACC-001",
+  "amount": 9999.00,
+  "currency": "RUB"
+}
+
+###
+
+### Сценарий 2: Payment Service отклоняет (15% вероятность)
+### Счёт дебетуется → Payment Service отказывает → Account Service компенсирует
+### Запусти несколько раз пока не получишь компенсацию в логах notification-service:
+###   ❌ Платёж отклонён...
+###   ↩️ Средства возвращены...
+POST http://localhost:8081/api/transfers
+Content-Type: application/json
+
+{
+  "customerId": "CUST-002",
+  "fromAccountId": "ACC-002",
+  "toAccountId": "ACC-001",
+  "amount": 500.00,
+  "currency": "RUB"
+}
+
+###
+
+### Проверить балансы — после компенсации баланс должен вернуться
+GET http://localhost:8081/api/accounts/balances
