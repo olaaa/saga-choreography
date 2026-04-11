@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant Client
+    participant AccountService
+    participant Pulsar
+    participant PaymentService
+    participant NotificationService
+
+    Client->>AccountService: POST /api/transfers
+    AccountService->>AccountService: дебет ACC-002
+    AccountService->>Pulsar: TransferInitiatedEvent
+    AccountService-->>Client: 200 OK {transferId, status: INITIATED}
+
+    Pulsar->>PaymentService: TransferInitiatedEvent
+    Pulsar->>NotificationService: TransferInitiatedEvent
+    NotificationService->>NotificationService: 🔄 "Перевод принят"
+
+    PaymentService->>PaymentService: ❌ платёж отклонён
+    PaymentService->>Pulsar: PaymentFailedEvent
+
+    Pulsar->>AccountService: PaymentFailedEvent
+    Pulsar->>NotificationService: PaymentFailedEvent
+    NotificationService->>NotificationService: ❌ "Платёж отклонён, возвращаем средства"
+
+    AccountService->>AccountService: кредит ACC-002 (компенсация)
+    AccountService->>Pulsar: TransferCompensatedEvent
+
+    Pulsar->>NotificationService: TransferCompensatedEvent
+    NotificationService->>NotificationService: ↩️ "Средства возвращены"
